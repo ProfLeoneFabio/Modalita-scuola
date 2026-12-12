@@ -1,0 +1,24 @@
+name: Crea chiave di firma
+on:
+  workflow_dispatch:
+    inputs:
+      password:
+        description: 'Scegli una password (almeno 8 caratteri, senza spazi)'
+        required: true
+jobs:
+  chiave:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Genera la chiave
+        env:
+          PW: ${{ inputs.password }}
+        run: |
+          echo "::add-mask::$PW"
+          keytool -genkeypair -keystore upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000 -storepass "$PW" -keypass "$PW" -dname "CN=Modalita Scuola, C=IT"
+          base64 -w0 upload.jks > upload.jks.b64.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chiave-di-firma
+          path: |
+            upload.jks
+            upload.jks.b64.txt
